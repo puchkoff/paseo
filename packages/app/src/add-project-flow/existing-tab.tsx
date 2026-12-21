@@ -10,6 +10,7 @@ import { FormTextInput } from "@/components/ui/form-field";
 import { isWeb } from "@/constants/platform";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { shortenPath } from "@/utils/shorten-path";
+import { useHostHomeDirectory } from "./use-host-home-directory";
 import type { AddProjectActions } from "./use-add-project-actions";
 import type { AddProjectFlowState, AddProjectHost } from "./model";
 import { pathBaseName } from "./options";
@@ -38,6 +39,7 @@ export function useExistingTab(input: {
     enabled: state.tab === "existing" && canAddProject && query.trim().length > 0,
   });
 
+  const homeDirectory = useHostHomeDirectory(state.hostId);
   const paths = useMemo(
     () =>
       canAddProject
@@ -48,7 +50,7 @@ export function useExistingTab(input: {
   const rows = useMemo<ResultRow[]>(
     () =>
       paths.map((option) => {
-        const shortPath = shortenPath(option.path);
+        const shortPath = shortenPath(option.path, homeDirectory);
         return {
           id: option.path,
           title: option.kind === "path" ? shortPath : pathBaseName(option.path),
@@ -57,7 +59,7 @@ export function useExistingTab(input: {
           testID: `add-project-flow-folder-${encodeURIComponent(option.path)}`,
         };
       }),
-    [paths],
+    [homeDirectory, paths],
   );
   // While the search for new text runs, the rows on screen answer the old text. None of them is
   // picked until the new answer arrives or the user picks one, unless it is the typed path.

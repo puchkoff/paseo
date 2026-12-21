@@ -1,3 +1,4 @@
+import { homedir } from "node:os";
 import { LRUCache } from "lru-cache";
 import {
   FrameTransport,
@@ -3648,6 +3649,7 @@ export class VoiceAssistantWebSocketServer {
       hostname: getHostName(),
       version: this.daemonVersion,
       ...(machineKind ? { machineKind } : {}),
+      homeDirectory: homedir(),
       sourceId: session.getHostSourceId(),
       permissions: session.getPermissions(),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.

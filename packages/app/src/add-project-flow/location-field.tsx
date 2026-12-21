@@ -9,6 +9,7 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { shortenPath } from "@/utils/shorten-path";
 import { buildSuggestedParentDirectories } from "./options";
 import { useDirectorySearch } from "./searches";
+import { useHostHomeDirectory } from "./use-host-home-directory";
 
 const ThemedHardDrive = withUnistyles(HardDrive);
 const mutedColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -40,6 +41,7 @@ export function LocationField({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const search = useDirectorySearch({ hostId, query, enabled: open && query.trim().length > 0 });
+  const homeDirectory = useHostHomeDirectory(hostId);
 
   // The same builder as the Existing tab: a typed path first, then matching suggestions and
   // folders the host found.
@@ -59,12 +61,12 @@ export function LocationField({
       pickerOptions.map(
         (option): ComboboxOption => ({
           id: option.path,
-          label: shortenPath(option.path),
+          label: shortenPath(option.path, homeDirectory),
           description: option.kind === "path" ? "Use this folder" : undefined,
           kind: "directory",
         }),
       ),
-    [pickerOptions],
+    [homeDirectory, pickerOptions],
   );
   // Like the Existing tab: while a new search runs, only a typed path is picked for Enter.
   const awaitingOptions = search.pending && pickerOptions[0]?.kind !== "path";
@@ -83,7 +85,7 @@ export function LocationField({
         label="Location"
         accessibilityLabel="Project location"
         icon={locationIcon}
-        value={shortenPath(destination)}
+        value={shortenPath(destination, homeDirectory)}
         onPress={handleOpen}
         disabled={disabled}
         testID={testID}
