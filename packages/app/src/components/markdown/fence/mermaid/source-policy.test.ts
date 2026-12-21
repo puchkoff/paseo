@@ -69,4 +69,21 @@ describe("containsUnsafeMermaidSource", () => {
     );
     expect(containsUnsafeMermaidSource("flowchart TD\n  A@{ shape: rect }")).toBe(true);
   });
+
+  it("allows class and state annotations", () => {
+    expect(
+      containsUnsafeMermaidSource("classDiagram\n  class Shape {\n    <<interface>>\n  }"),
+    ).toBe(false);
+    expect(containsUnsafeMermaidSource("classDiagram\n  class Shape\n  <<Abstract>> Shape")).toBe(
+      false,
+    );
+    expect(
+      containsUnsafeMermaidSource("stateDiagram-v2\n  state check <<choice>>\n  [*] --> check"),
+    ).toBe(false);
+  });
+
+  it("still rejects tags dressed up as annotations", () => {
+    expect(containsUnsafeMermaidSource("classDiagram\n  <<img src=x>> Shape")).toBe(true);
+    expect(containsUnsafeMermaidSource('classDiagram\n  <<"\\u003cimg src=x>> Shape')).toBe(true);
+  });
 });

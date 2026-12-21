@@ -40,7 +40,12 @@ function decodeCodePointEscape(value: number): string {
   return String.fromCodePoint(value);
 }
 
-export function containsUnsafeMermaidSource(code: string): boolean {
+// Class/state annotations like `<<interface>>` or `<<choice>>`. A single bare
+// word carries no attributes, so it can't load a resource.
+const MERMAID_ANNOTATION = /<<\s*[a-z][\w-]*\s*>>/gi;
+
+export function containsUnsafeMermaidSource(source: string): boolean {
+  const code = source.replace(MERMAID_ANNOTATION, "");
   if (UNSAFE_MERMAID_SOURCE.test(code)) {
     return true;
   }
