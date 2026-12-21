@@ -74,6 +74,7 @@ export function FileMarkdownPreview({
               workspaceRoot={workspaceRoot}
               client={client}
               serverId={serverId}
+              softBreaks="join"
             />
           </MarkdownOccurrenceContext.Provider>
         </AssistantFileLinkResolverProvider>

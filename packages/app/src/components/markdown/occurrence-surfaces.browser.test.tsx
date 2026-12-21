@@ -250,6 +250,30 @@ describe("scoped Markdown occurrence surfaces", () => {
     expect(tracker.reads[2]?.ifRevision).toBe("rev-1");
   });
 
+  it("FileMarkdownPreview joins soft breaks so hard-wrapped prose reflows", async () => {
+    const tracker = createTrackingClient();
+    const { container } = render(
+      wrapProviders({
+        client: tracker.client,
+        serverId: "srv_md_preview",
+        workspaceRoot: "/synthetic/repo",
+        children: (
+          <FileMarkdownPreview
+            source={"alpha wrapped\nbeta wrapped\n\ngamma hard  \ndelta"}
+            filePath="docs/README.md"
+            workspaceRoot="/synthetic/repo"
+            client={tracker.client}
+            serverId="srv_md_preview"
+          />
+        ),
+      }),
+    );
+
+    await waitFor(() => expect(container.textContent).toContain("delta"));
+    expect(container.textContent).toContain("alpha wrapped beta wrapped");
+    expect(container.querySelectorAll("br")).toHaveLength(1);
+  });
+
   it("PlanCard reuses cached images when collapsed, expanded, and remounted", async () => {
     const { reads, client } = createTrackingClient();
     const element = wrapProviders({
